@@ -1,5 +1,19 @@
 spring:
   application:
     name: orchestrator-service
+  kafka:
+    bootstrap-servers: ${KAFKA_BROKER}
+    topic:
+      teste: teste
+    consumer:
+      group-id: orchestrator-group
+      auto-offset-reset: earliest
+
 server:
   port: 8080
+
+logging:
+  level:
+    org:
+      apache:
+        kafka: OFF

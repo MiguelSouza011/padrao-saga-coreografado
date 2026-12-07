@@ -7,6 +7,14 @@ spring:
     password: ${DB_PASSWORD}
     driver-class-name: org.postgresql.Driver
 
+  kafka:
+    bootstrap-servers: ${KAFKA_BROKER}
+    topic:
+      teste: teste
+    consumer:
+      group-id: inventory-group
+      auto-offset-reset: earliest
+
   jpa:
     hibernate:
       ddl-auto: create-drop
@@ -16,3 +24,9 @@ spring:
 
 server:
     port: 8092
+
+logging:
+  level:
+    org:
+      apache:
+        kafka: OFF
