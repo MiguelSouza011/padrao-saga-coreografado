@@ -1,7 +1,7 @@
 services:
   
   order-db:
-    image: mongo:latest
+    image: mongo:8
     container_name: order-db
     restart: always
     networks:
@@ -74,7 +74,7 @@ services:
 
   redpanda-console:
     container_name: redpanda
-    image: docker.redpanda.com/redpandadata/console:v2.3.8
+    image: docker.redpanda.com/redpandadata/console:v3.15.0
     restart: on-failure
     entrypoint: /bin/sh
     command: -c "echo \"$$CONSOLE_CONFIG_FILE\" > /tmp/config.yml; /app/console"
