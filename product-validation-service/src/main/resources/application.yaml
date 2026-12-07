@@ -1,3 +1,5 @@
 spring:
   application:
     name: product-validation-service
+server:
+    port: 8090
