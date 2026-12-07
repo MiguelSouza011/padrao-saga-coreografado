@@ -1,5 +1,8 @@
 spring:
   application:
     name: order-service
+  mongodb:
+    database: ${MONGO_DB_NAME}
+    uri: ${MONGO_DB_URI}
 server:
     port: 3000
