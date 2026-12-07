@@ -10,7 +10,9 @@ spring:
   kafka:
     bootstrap-servers: ${KAFKA_BROKER}
     topic:
-      teste: teste
+      orchestrator: orchestrator
+      payment-success: payment-success
+      payment-fail: payment-fail
     consumer:
       group-id: payment-group
       auto-offset-reset: earliest
