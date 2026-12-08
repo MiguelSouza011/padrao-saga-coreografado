@@ -101,6 +101,8 @@ services:
     environment:
       - KAFKA_BROKER=kafka:29092
       - MONGO_DB_URI=mongodb://admin:123456@order-db:27017
+    env_file:
+      - ./order-service/.env
     ports:
       - 3000:3000
 
@@ -113,6 +115,8 @@ services:
       - orchestrator-saga
     environment:
       - KAFKA_BROKER=kafka:29092
+    env_file:
+      - ./orchestrator-service/.env
     ports:
       - 8080:8080
 
@@ -131,6 +135,9 @@ services:
       - DB_NAME=product-db
       - DB_USER=postgres
       - DB_PASSWORD=postgres
+      - DB_URL=jdbc:postgresql://product-db:5432/product-db
+    env_file:
+      - ./product-validation-service/.env
     ports:
       - 8090:8090
 
@@ -149,6 +156,9 @@ services:
       - DB_NAME=payment-db
       - DB_USER=postgres
       - DB_PASSWORD=postgres
+      - DB_URL=jdbc:postgresql://payment-db:5432/payment-db
+    env_file:
+      - ./payment-service/.env
     ports:
       - 8091:8091
 
@@ -167,6 +177,9 @@ services:
       - DB_NAME=inventory-db
       - DB_USER=postgres
       - DB_PASSWORD=postgres
+      - DB_URL=jdbc:postgresql://inventory-db:5432/inventory-db
+    env_file:
+      - ./inventory-service/.env
     ports:
       - 8092:8092
 
