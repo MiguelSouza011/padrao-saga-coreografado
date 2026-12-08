@@ -1,4 +1,4 @@
-package io.souza.orchestrator_service.enuns;
+package io.souza.orchestrator_service.core.enuns;
 
 import lombok.AllArgsConstructor;
 import lombok.Getter;
