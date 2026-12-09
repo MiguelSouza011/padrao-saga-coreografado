@@ -15,7 +15,7 @@ import org.springframework.stereotype.Service;
 
 import java.time.LocalDateTime;
 
-import static io.souza.payment_service.core.enums.ESagaStatus.SUCCESS;
+import static io.souza.payment_service.core.enums.ESagaStatus.*;
 
 @Slf4j
 @Service
@@ -40,6 +40,7 @@ public class PaymentService {
             handleSuccess(event);
         } catch (Exception e) {
             log.error("Error trying to realize payment:", e);
+            handlefailCurrentNotExecuted(event, e.getMessage());
         }
         kafkaProducer.sendEvent(jsonUtil.toJson(event));
     }
@@ -69,6 +70,12 @@ public class PaymentService {
         event.setStatus(SUCCESS);
         event.setSource(CURRENT_SOURCE);
         addHistory(event, "Payment processed successfully");
+    }
+
+    private void handlefailCurrentNotExecuted(Event event, String message) {
+        event.setStatus(ROLLBACK_PENDING);
+        event.setSource(CURRENT_SOURCE);
+        addHistory(event, "Fail to realize payment: ".concat(message));
     }
 
     private void addHistory(Event event, String message) {
@@ -111,6 +118,21 @@ public class PaymentService {
 
     private void changePaymentToSuccess(Payment payment) {
         payment.setStatus(EPaymentStatus.SUCCESS);
+        save(payment);
+    }
+
+    public void realizeRefund(Event event) {
+        changePaymentStatusToRefund(event);
+        event.setStatus(FAIL);
+        event.setSource(CURRENT_SOURCE);
+        addHistory(event, "Rollback executed for payment!");
+        kafkaProducer.sendEvent(jsonUtil.toJson(event));
+    }
+
+    private void changePaymentStatusToRefund(Event event) {
+        var payment = findByOrderIdAndTransactionId(event);
+        payment.setStatus(EPaymentStatus.REFUND);
+        setEventAmountItems(event, payment);
         save(payment);
     }
 

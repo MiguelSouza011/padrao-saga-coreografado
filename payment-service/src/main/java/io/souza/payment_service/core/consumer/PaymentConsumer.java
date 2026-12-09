@@ -1,5 +1,6 @@
 package io.souza.payment_service.core.consumer;
 
+import io.souza.payment_service.core.service.PaymentService;
 import io.souza.payment_service.core.utils.JsonUtil;
 import lombok.AllArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -11,6 +12,7 @@ import org.springframework.stereotype.Component;
 @AllArgsConstructor
 public class PaymentConsumer {
 
+    private final PaymentService paymentService;
     private final JsonUtil jsonUtil;
 
     @KafkaListener(
@@ -20,7 +22,7 @@ public class PaymentConsumer {
     public void consumePaymentFailEvent(String payload) {
         log.info("Received rollback event {} from payment-fail topic", payload);
         var event = jsonUtil.toEvent(payload);
-        log.info(event.toString());
+        paymentService.realizeRefund(event);
     }
 
     @KafkaListener(
@@ -30,7 +32,7 @@ public class PaymentConsumer {
     public void consumePaymentSuccessEvent(String payload) {
         log.info("Received success event {} from payment-success topic", payload);
         var event = jsonUtil.toEvent(payload);
-        log.info(event.toString());
+        paymentService.realizePayment(event);
     }
 
 }
