@@ -15,7 +15,7 @@ import org.springframework.stereotype.Service;
 
 import java.time.LocalDateTime;
 
-import static io.souza.product_validation_service.core.enums.ESagaStatus.SUCCESS;
+import static io.souza.product_validation_service.core.enums.ESagaStatus.*;
 
 @Slf4j
 @Service
@@ -100,6 +100,29 @@ public class ProductValidationService {
                 .createdAt(LocalDateTime.now())
                 .build();
         event.addToHistory(history);
+    }
+
+    private void handlefailCurrentNotExecuted(Event event, String message) {
+        event.setStatus(ROLLBACK_PENDING);
+        event.setSource(CURRENT_SOURCE);
+        addHistory(event, "Fail to validate products: ".concat(message));
+    }
+
+    private void changeValidationToFail(Event event) {
+        validationRepository.findByOrderIdAndTransactionId(
+                event.getPayload().getId(), event.getTransactionId())
+                .ifPresentOrElse( validation1 -> {
+                    validation1.setSuccess(false);
+                    validationRepository.save(validation1);
+                }, () -> createValidation(event, false));
+    }
+
+    public void rollbackEvent(Event event) {
+        changeValidationToFail(event);
+        event.setStatus(FAIL);
+        event.setSource(CURRENT_SOURCE);
+        addHistory(event, "Rollback executed on product validation!");
+        kafkaProducer.sendEvent(jsonUtil.toJson(event));
     }
 }
 
