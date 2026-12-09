@@ -4,7 +4,10 @@ spring:
   kafka:
     bootstrap-servers: ${KAFKA_BROKER}
     topic:
-      teste: teste
+      start-saga: start-saga
+      orchestrator: orchestrator
+      finish-success: finish-success
+      finish-fail: finish-fail
     consumer:
       group-id: orchestrator-group
       auto-offset-reset: earliest

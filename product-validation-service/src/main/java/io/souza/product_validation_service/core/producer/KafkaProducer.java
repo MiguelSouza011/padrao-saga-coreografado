@@ -11,7 +11,7 @@ import org.springframework.stereotype.Component;
 @RequiredArgsConstructor
 public class KafkaProducer {
 
-    private final KafkaTemplate<String, Object> kafkaTemplate;
+    private final KafkaTemplate<String, String> kafkaTemplate;
 
     @Value("${spring.kafka.topic.orchestrator}")
     private String orchestratorTopic;
@@ -21,7 +21,7 @@ public class KafkaProducer {
             log.info("Sending event to topic {} with data {}", orchestratorTopic, payload);
             kafkaTemplate.send(orchestratorTopic, payload);
         } catch (Exception e) {
-            log.error("Error strying to send data to topic {} with data {}", orchestratorTopic, payload, e);
+            log.error("Error trying to send data to topic {} with data {}", orchestratorTopic, payload, e);
         }
     }
 }
