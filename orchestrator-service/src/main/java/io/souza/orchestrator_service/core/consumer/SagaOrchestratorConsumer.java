@@ -1,5 +1,6 @@
 package io.souza.orchestrator_service.core.consumer;
 
+import io.souza.orchestrator_service.core.service.OrchestratorService;
 import io.souza.orchestrator_service.core.utils.JsonUtil;
 import lombok.AllArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -12,6 +13,7 @@ import org.springframework.stereotype.Component;
 public class SagaOrchestratorConsumer {
 
     private final JsonUtil jsonUtil;
+    private final OrchestratorService orchestratorService;
 
     @KafkaListener(
             groupId = "${spring.kafka.consumer.group-id}",
@@ -20,7 +22,7 @@ public class SagaOrchestratorConsumer {
     public void consumeStartSagaEvent(String payload) {
         log.info("Received event {} from start-saga topic", payload);
         var event = jsonUtil.toEvent(payload);
-        log.info(event.toString());
+        orchestratorService.startSaga(event);
     }
 
     @KafkaListener(
@@ -31,6 +33,7 @@ public class SagaOrchestratorConsumer {
         log.info("Received event {} from orchestrator topic", payload);
         var event = jsonUtil.toEvent(payload);
         log.info(event.toString());
+        orchestratorService.continueSaga(event);
     }
 
     @KafkaListener(
@@ -40,7 +43,7 @@ public class SagaOrchestratorConsumer {
     public void consumeFinishSuccessEvent(String payload) {
         log.info("Received event {} from finish-success topic", payload);
         var event = jsonUtil.toEvent(payload);
-        log.info(event.toString());
+        orchestratorService.finishSagaSuccess(event);
     }
 
     @KafkaListener(
@@ -50,6 +53,6 @@ public class SagaOrchestratorConsumer {
     public void consumeFinishFailEvent(String payload) {
         log.info("Received event {} from finish-fail topic", payload);
         var event = jsonUtil.toEvent(payload);
-        log.info(event.toString());
+        orchestratorService.finishSagaFail(event);
     }
 }
