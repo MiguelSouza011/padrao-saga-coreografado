@@ -8,6 +8,7 @@ import io.souza.payment_service.core.enums.EPaymentStatus;
 import io.souza.payment_service.core.model.Payment;
 import io.souza.payment_service.core.producer.KafkaProducer;
 import io.souza.payment_service.core.repository.PaymentRepository;
+import io.souza.payment_service.core.saga.SagaExecutionController;
 import io.souza.payment_service.core.utils.JsonUtil;
 import lombok.AllArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -26,8 +27,7 @@ public class PaymentService {
     private static final Double REDUCE_SUM_VALUE = 0.0;
     private static final Double MINIMUM_AMOUNT = 0.0;
 
-    private final JsonUtil jsonUtil;
-    private final KafkaProducer kafkaProducer;
+    private final SagaExecutionController sagaExecutionController;
     private final PaymentRepository paymentRepository;
 
     public void realizePayment(Event event) {
@@ -42,7 +42,7 @@ public class PaymentService {
             log.error("Error trying to realize payment:", e);
             handlefailCurrentNotExecuted(event, e.getMessage());
         }
-        kafkaProducer.sendEvent(jsonUtil.toJson(event));
+        sagaExecutionController.handleSaga(event);
     }
 
     private void checkCurrentValidation(Event event) {
@@ -130,7 +130,7 @@ public class PaymentService {
         } catch (Exception e) {
             addHistory(event, "Rollback not executed for payment: ".concat(e.getMessage()));
         }
-        kafkaProducer.sendEvent(jsonUtil.toJson(event));
+        sagaExecutionController.handleSaga(event);
     }
 
     private void changePaymentStatusToRefund(Event event) {

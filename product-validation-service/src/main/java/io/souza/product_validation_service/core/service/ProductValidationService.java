@@ -5,10 +5,9 @@ import io.souza.product_validation_service.core.dto.Event;
 import io.souza.product_validation_service.core.dto.History;
 import io.souza.product_validation_service.core.dto.OrderProducts;
 import io.souza.product_validation_service.core.model.Validation;
-import io.souza.product_validation_service.core.producer.KafkaProducer;
 import io.souza.product_validation_service.core.repository.ProductRepository;
 import io.souza.product_validation_service.core.repository.ValidationRepository;
-import io.souza.product_validation_service.core.utils.JsonUtil;
+import io.souza.product_validation_service.core.saga.SagaExecutionController;
 import lombok.AllArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
@@ -24,10 +23,9 @@ public class ProductValidationService {
 
     private static final String CURRENT_SOURCE = "PRODUCT_VALIDATION_SERVICE";
 
-    private final JsonUtil jsonUtil;
-    private final KafkaProducer kafkaProducer;
     private final ProductRepository productRepository;
     private final ValidationRepository validationRepository;
+    private final SagaExecutionController sagaExecutionController;
 
     public void validationExistingProducts(Event event) {
         try {
@@ -39,7 +37,7 @@ public class ProductValidationService {
             log.error("Error trying to validate products:", e);
             handlefailCurrentNotExecuted(event, e.getMessage());
         }
-        kafkaProducer.sendEvent(jsonUtil.toJson(event));
+        sagaExecutionController.handleSaga(event);
     }
 
     private void validateProductsInformed(Event event) {
@@ -122,7 +120,7 @@ public class ProductValidationService {
         event.setStatus(FAIL);
         event.setSource(CURRENT_SOURCE);
         addHistory(event, "Rollback executed on product validation!");
-        kafkaProducer.sendEvent(jsonUtil.toJson(event));
+        sagaExecutionController.handleSaga(event);
     }
 }
 

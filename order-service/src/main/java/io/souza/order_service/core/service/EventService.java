@@ -14,7 +14,6 @@ import java.time.LocalDateTime;
 import java.util.List;
 
 import static io.souza.order_service.core.enums.ESagaStatus.SUCCESS;
-import static org.apache.logging.log4j.ThreadContext.isEmpty;
 
 @Slf4j
 @Service

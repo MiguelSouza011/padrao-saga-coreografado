@@ -7,10 +7,9 @@ import io.souza.inventory_service.core.dtos.Order;
 import io.souza.inventory_service.core.dtos.OrderProducts;
 import io.souza.inventory_service.core.model.Inventory;
 import io.souza.inventory_service.core.model.OrderInventory;
-import io.souza.inventory_service.core.producer.KafkaProducer;
 import io.souza.inventory_service.core.repository.InventoryRepository;
 import io.souza.inventory_service.core.repository.OrderInventoryRepository;
-import io.souza.inventory_service.core.utils.JsonUtil;
+import io.souza.inventory_service.core.saga.SagaExecutionController;
 import lombok.AllArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
@@ -26,8 +25,7 @@ public class InventoryService {
 
     private static final String CURRENT_SOURCE = "INVENTORY_SERVICE";
 
-    private final JsonUtil jsonUtil;
-    private final KafkaProducer kafkaProducer;
+    private final SagaExecutionController sagaExecutionController;
     private final InventoryRepository inventoryRepository;
     private final OrderInventoryRepository orderInventoryRepository;
 
@@ -41,7 +39,7 @@ public class InventoryService {
             log.error("Error trying to update inventory:", e);
             handlefailCurrentNotExecuted(event, e.getMessage());
         }
-        kafkaProducer.sendEvent(jsonUtil.toJson(event));
+        sagaExecutionController.handleSaga(event);
     }
 
     private void checkCurrentValidation(Event event) {
@@ -125,7 +123,7 @@ public class InventoryService {
         } catch (Exception e) {
             addHistory(event, "Rollback not executed for inventory: ".concat(e.getMessage()));
         }
-        kafkaProducer.sendEvent(jsonUtil.toJson(event));
+        sagaExecutionController.handleSaga(event);
     }
 
     private void returnInventoryToPreviousValues(Event event) {
