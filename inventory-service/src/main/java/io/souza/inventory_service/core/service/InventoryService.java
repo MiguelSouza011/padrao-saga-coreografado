@@ -35,7 +35,7 @@ public class InventoryService {
         try {
             checkCurrentValidation(event);
             createOrderInventory(event);
-            updateInventory(event);
+            updateInventory(event.getPayload());
             handleSuccess(event);
         } catch (Exception e) {
             log.error("Error trying to update inventory:", e);
