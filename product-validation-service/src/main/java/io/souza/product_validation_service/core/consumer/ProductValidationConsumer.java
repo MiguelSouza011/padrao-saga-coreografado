@@ -27,10 +27,10 @@ public class ProductValidationConsumer {
 
     @KafkaListener(
             groupId = "${spring.kafka.consumer.group-id}",
-            topics = "${spring.kafka.topic.product-validation-success}"
+            topics = "${spring.kafka.topic.product-validation-start}"
     )
     public void consumeProductValidationSuccessEvent(String payload) {
-        log.info("Received success event {} from product-validation-success topic", payload);
+        log.info("Received success event {} from product-validation-start topic", payload);
         var event = jsonUtil.toEvent(payload);
         productValidationService.validationExistingProducts(event);
     }

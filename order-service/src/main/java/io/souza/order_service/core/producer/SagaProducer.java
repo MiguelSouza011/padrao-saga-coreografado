@@ -13,15 +13,15 @@ public class SagaProducer {
 
     private final KafkaTemplate<String, Object> kafkaTemplate;
 
-    @Value("${spring.kafka.topic.start-saga}")
-    private String startSagaTopic;
+    @Value("${spring.kafka.topic.product-validation-start}")
+    private String productValidationStartTopic;
 
     public void sendEvent(String payload) {
         try {
-            log.info("Sending event to topic {} with data {}", startSagaTopic, payload);
-            kafkaTemplate.send(startSagaTopic, payload);
+            log.info("Sending event to topic {} with data {}", productValidationStartTopic, payload);
+            kafkaTemplate.send(productValidationStartTopic, payload);
         } catch (Exception e) {
-            log.error("Error strying to send data to topic {} with data {}", startSagaTopic, payload, e);
+            log.error("Error trying to send data to topic {} with data {}", productValidationStartTopic, payload, e);
         }
     }
 }
