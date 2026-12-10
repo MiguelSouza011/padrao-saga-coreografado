@@ -2,6 +2,8 @@ package io.souza.inventory_service.core.service;
 
 import io.souza.inventory_service.config.exception.ValidationException;
 import io.souza.inventory_service.core.dtos.Event;
+import io.souza.inventory_service.core.dtos.History;
+import io.souza.inventory_service.core.dtos.Order;
 import io.souza.inventory_service.core.dtos.OrderProducts;
 import io.souza.inventory_service.core.model.Inventory;
 import io.souza.inventory_service.core.model.OrderInventory;
@@ -12,6 +14,10 @@ import io.souza.inventory_service.core.utils.JsonUtil;
 import lombok.AllArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
+
+import java.time.LocalDateTime;
+
+import static io.souza.inventory_service.core.enums.ESagaStatus.SUCCESS;
 
 @Slf4j
 @Service
@@ -29,7 +35,8 @@ public class InventoryService {
         try {
             checkCurrentValidation(event);
             createOrderInventory(event);
-
+            updateInventory(event);
+            handleSuccess(event);
         } catch (Exception e) {
             log.error("Error trying to update inventory:", e);
         }
@@ -64,6 +71,42 @@ public class InventoryService {
                 .orderId(event.getPayload().getId())
                 .transactionId(event.getTransactionId())
                 .build();
+    }
+
+    private void updateInventory(Order order) {
+        order
+                .getProducts()
+                .forEach(products -> {
+            var inventory = findInventoryByProductCode(products.getProduct().getCode());
+            checkInventory(inventory.getAvailable(), products.getQuantity());
+            inventory.setAvailable(inventory.getAvailable() - products.getQuantity());
+            inventoryRepository.save(inventory);
+        });
+    }
+
+    private void checkInventory(int available, int orderQuantity) {
+        if (available < orderQuantity) {
+            throw new ValidationException("Product is out of stock!");
+        }
+
+    }
+
+
+    private void handleSuccess(Event event) {
+        event.setStatus(SUCCESS);
+        event.setSource(CURRENT_SOURCE);
+        addHistory(event, "Inventory update successfully");
+    }
+
+    private void addHistory(Event event, String message) {
+        var history = History
+                .builder()
+                .source(event.getSource())
+                .status(event.getStatus())
+                .message(message)
+                .createdAt(LocalDateTime.now())
+                .build();
+        event.addToHistory(history);
     }
 
     private Inventory findInventoryByProductCode(String productCode) {
