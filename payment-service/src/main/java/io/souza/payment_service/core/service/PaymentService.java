@@ -46,8 +46,8 @@ public class PaymentService {
     }
 
     private void checkCurrentValidation(Event event) {
-        if (paymentRepository.existsByOrderIdAndTransactionId(
-                event.getOrderId(), event.getTransactionId())) {
+        if (Boolean.TRUE.equals(paymentRepository.existsByOrderIdAndTransactionId(
+                event.getOrderId(), event.getTransactionId()))) {
             throw new ValidationException("There's another transactionId for this validation.");
         }
     }
