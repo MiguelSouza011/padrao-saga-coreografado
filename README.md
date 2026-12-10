@@ -24,8 +24,6 @@ Os serviços se comunicam por eventos Kafka. O `order-service` inicia o fluxo; o
 - Gradle
 - IntelliJ IDEA Community Edition
 
-> **Versões:** a configuração atual dos projetos Gradle usa Java 25 e Spring Boot 4.2.0. Isso difere das versões Java 17 e Spring Boot 3 mencionadas na descrição original; para executar o código atual, use a configuração dos arquivos `build.gradle.kts`.
-
 ## Pré-requisitos
 
 - Docker com Docker Compose
