@@ -1,5 +1,6 @@
 package io.souza.inventory_service.core.consumer;
 
+import io.souza.inventory_service.core.service.InventoryService;
 import io.souza.inventory_service.core.utils.JsonUtil;
 import lombok.AllArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -11,6 +12,7 @@ import org.springframework.stereotype.Component;
 @AllArgsConstructor
 public class InventoryConsumer {
 
+    private final InventoryService inventoryService;
     private final JsonUtil jsonUtil;
 
     @KafkaListener(
@@ -20,7 +22,7 @@ public class InventoryConsumer {
     public void consumeInventoryFailEvent(String payload) {
         log.info("Received rollback event {} from inventory-fail topic", payload);
         var event = jsonUtil.toEvent(payload);
-        log.info(event.toString());
+        inventoryService.rollbackInventory(event);
     }
 
     @KafkaListener(
@@ -30,7 +32,7 @@ public class InventoryConsumer {
     public void consumeInventorySuccessEvent(String payload) {
         log.info("Received success event {} from inventory-success topic", payload);
         var event = jsonUtil.toEvent(payload);
-        log.info(event.toString());
+        inventoryService.updateInventory(event);
     }
 
 }
