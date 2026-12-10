@@ -5,7 +5,7 @@ services:
     container_name: order-db
     restart: always
     networks:
-      - orchestrator-saga
+      - choreography-saga
     environment:
       - MONGO_INITDB_ROOT_USERNAME=admin
       - MONGO_INITDB_ROOT_PASSWORD=123456
@@ -21,7 +21,7 @@ services:
       POSTGRES_PASSWORD: postgres
       PGDATA: /data/postgres
     networks:
-      - orchestrator-saga
+      - choreography-saga
     ports:
       - "5432:5432"
   
@@ -34,7 +34,7 @@ services:
       POSTGRES_PASSWORD: postgres
       PGDATA: /data/postgres
     networks:
-      - orchestrator-saga
+      - choreography-saga
     ports:
       - "5433:5432"
   
@@ -47,7 +47,7 @@ services:
       POSTGRES_PASSWORD: postgres
       PGDATA: /data/postgres
     networks:
-      - orchestrator-saga
+      - choreography-saga
     ports:
       - "5434:5432"
 
@@ -59,7 +59,7 @@ services:
       - "2181:2181"
       - "9092:9092"
     networks:
-      - orchestrator-saga
+      - choreography-saga
     environment:
       KAFKA_LISTENERS: "INTERNAL://:29092,EXTERNAL://:9092"
       KAFKA_ADVERTISED_LISTENERS: "INTERNAL://kafka:29092,EXTERNAL://localhost:9092"
@@ -81,7 +81,7 @@ services:
     ports:
       - "8081:8080"
     networks:
-      - orchestrator-saga
+      - choreography-saga
     environment:
       CONFIG_FILEPATH: /tmp/config.yml
       CONSOLE_CONFIG_FILE: |
@@ -97,7 +97,7 @@ services:
       - order-db
       - kafka
     networks:
-      - orchestrator-saga
+      - choreography-saga
     environment:
       - KAFKA_BROKER=kafka:29092
       - MONGO_DB_URI=mongodb://admin:123456@order-db:27017
@@ -106,20 +106,6 @@ services:
     ports:
       - 3000:3000
 
-  orchestrator-service:
-    build: './orchestrator-service'
-    container_name: orchestrator-service
-    depends_on:
-      - kafka
-    networks:
-      - orchestrator-saga
-    environment:
-      - KAFKA_BROKER=kafka:29092
-    env_file:
-      - ./orchestrator-service/.env
-    ports:
-      - 8080:8080
-
   product-validation-service:
     build: './product-validation-service'
     container_name: product-validation-service
@@ -127,7 +113,7 @@ services:
       - product-db
       - kafka
     networks:
-      - orchestrator-saga
+      - choreography-saga
     environment:
       - KAFKA_BROKER=kafka:29092
       - DB_HOST=product-db
@@ -148,7 +134,7 @@ services:
       - payment-db
       - kafka
     networks:
-      - orchestrator-saga
+      - choreography-saga
     environment:
       - KAFKA_BROKER=kafka:29092
       - DB_HOST=payment-db
@@ -169,7 +155,7 @@ services:
       - inventory-db
       - kafka
     networks:
-      - orchestrator-saga
+      - choreography-saga
     environment:
       - KAFKA_BROKER=kafka:29092
       - DB_HOST=inventory-db
@@ -184,5 +170,5 @@ services:
       - 8092:8092
 
 networks:
-  orchestrator-saga:
+  choreography-saga:
     driver: bridge

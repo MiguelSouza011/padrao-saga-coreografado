@@ -18,7 +18,6 @@ ROOT_DIR = Path(__file__).resolve().parent
 
 SERVICES = [
     "order-service",
-    "orchestrator-service",
     "product-validation-service",
     "payment-service",
     "inventory-service",
